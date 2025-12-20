@@ -7,6 +7,52 @@ let computerScore = 0;
 let drawScore = 0;
 let difficulty = 'medium';
 
+// Cookie 相關函數
+const COOKIE_NAME = 'tictactoe_scores';
+const COOKIE_EXPIRY_DAYS = 365;
+
+function setCookie(name, value, days) {
+    const date = new Date();
+    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+    const expires = "expires=" + date.toUTCString();
+    document.cookie = name + "=" + value + ";" + expires + ";path=/";
+}
+
+function getCookie(name) {
+    const nameEQ = name + "=";
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+        let cookie = cookies[i].trim();
+        if (cookie.indexOf(nameEQ) === 0) {
+            return cookie.substring(nameEQ.length);
+        }
+    }
+    return null;
+}
+
+function saveScoresToCookie() {
+    const scores = {
+        playerScore: playerScore,
+        computerScore: computerScore,
+        drawScore: drawScore
+    };
+    setCookie(COOKIE_NAME, JSON.stringify(scores), COOKIE_EXPIRY_DAYS);
+}
+
+function loadScoresFromCookie() {
+    const cookieData = getCookie(COOKIE_NAME);
+    if (cookieData) {
+        try {
+            const scores = JSON.parse(cookieData);
+            playerScore = scores.playerScore || 0;
+            computerScore = scores.computerScore || 0;
+            drawScore = scores.drawScore || 0;
+        } catch (e) {
+            console.error('Cookie 數據解析失敗:', e);
+        }
+    }
+}
+
 // 獲勝組合
 const winningConditions = [
     [0, 1, 2],
@@ -31,6 +77,7 @@ const drawScoreDisplay = document.getElementById('drawScore');
 
 // 初始化遊戲
 function init() {
+    loadScoresFromCookie();
     cells.forEach(cell => {
         cell.addEventListener('click', handleCellClick);
     });
@@ -278,6 +325,7 @@ function updateScoreDisplay() {
     playerScoreDisplay.textContent = playerScore;
     computerScoreDisplay.textContent = computerScore;
     drawScoreDisplay.textContent = drawScore;
+    saveScoresToCookie();
 }
 
 // 處理難度變更
