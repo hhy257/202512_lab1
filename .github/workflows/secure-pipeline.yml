@@ -25,6 +25,17 @@ jobs:
       - name: Checkout 代碼
         uses: actions/checkout@v4
 
+      - name: 執行 SonarCloud 掃描
+        uses: sonarsource/sonarqube-scan-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=hhy257_202512_lab1
+            -Dsonar.organization=hhy257
+        continue-on-error: true
+
       - name: 執行 Semgrep 掃描
         uses: semgrep/semgrep-action@v1
         with:
