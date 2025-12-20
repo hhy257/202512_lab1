@@ -6,11 +6,18 @@ LABEL org.opencontainers.image.source="https://github.com/YOUR_USERNAME/YOUR_REP
 LABEL org.opencontainers.image.description="井字遊戲 - 靜態網頁應用"
 LABEL org.opencontainers.image.licenses="MIT"
 
+# 增強安全性：更新基礎映像
+RUN apk update && apk upgrade && apk add --no-cache ca-certificates
+
 # 移除預設的 Nginx 網頁
 RUN rm -rf /usr/share/nginx/html/*
 
 # 複製靜態檔案到 Nginx 目錄
 COPY app/ /usr/share/nginx/html/
+
+# 修改檔案權限以確保安全
+RUN chown -R nginx:nginx /usr/share/nginx/html && \
+    chmod -R 755 /usr/share/nginx/html
 
 # 建立自訂的 Nginx 配置（監聽 8080 端口以支援非 root 用戶）
 COPY nginx.conf /etc/nginx/conf.d/default.conf
@@ -22,8 +29,15 @@ RUN sed -i 's/listen\s*80;/listen 8080;/g' /etc/nginx/conf.d/default.conf && \
     sed -i 's,/var/run/nginx.pid,/tmp/nginx.pid,' /etc/nginx/nginx.conf && \
     sed -i "/^http {/a \    proxy_temp_path /tmp/proxy_temp;\n    client_body_temp_path /tmp/client_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;\n" /etc/nginx/nginx.conf
 
+# 設定非 root 用戶運行
+USER nginx
+
 # 暴露 8080 端口（非特權端口）
 EXPOSE 8080
+
+# 健康檢查
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD wget --quiet --tries=1 --spider http://localhost:8080/ || exit 1
 
 # 啟動 Nginx
 CMD ["nginx", "-g", "daemon off;"]

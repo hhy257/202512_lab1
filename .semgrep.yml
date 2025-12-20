@@ -1,0 +1,19 @@
+# Semgrep 配置文件
+# 用于自定义掃描規則和忽略特定警告
+
+rules:
+  # 啟用的規則集
+  - id: p/security-audit
+  - id: p/secrets
+  - id: p/owasp-top-ten
+
+# 排除特定路徑
+paths:
+  exclude:
+    - tests/
+    - .github/
+    - node_modules/
+    - dist/
+    - build/
+
+# 可以在這裡添加自定義規則或覆蓋
